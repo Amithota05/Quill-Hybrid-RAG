@@ -418,6 +418,7 @@ textarea {
   margin-bottom: 25px;
 }
 .question {
+  white-space: pre-wrap;
   padding: 13px 18px;
   background: #e6efdf;
   border-radius: 17px 17px 3px 17px;
@@ -576,4 +577,50 @@ code {
   #clear {
     padding: 5px;
   }
+}
+#ideas .bundle {
+  grid-column: 1/-1;
+  background: #e9f2e6;
+  border-color: #ccddc7;
+}
+#ideas .bundle::before {
+  content: "TRY THREE QUESTIONS";
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  color: #275746;
+}
+#send.progress {
+  font-size: 14px;
+  min-height: 44px;
+}
+.responsePart {
+  border-left: 3px solid #90b69b;
+  padding: 6px 0 8px 16px;
+  margin: 14px 0 18px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.responsePart strong {
+  display: block;
+  margin: 3px 0 6px;
+}
+.partLabel {
+  font-size: 10px;
+  color: #2f6452;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.partLabel.muted,
+#importStatus p {
+  color: #9d4925;
+}
+.responsePart:has(.muted) {
+  border-color: #da976a;
+}
+#importStatus p {
+  margin: 9px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }

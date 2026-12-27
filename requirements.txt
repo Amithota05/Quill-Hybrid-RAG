@@ -250,3 +250,7 @@ xxhash==4.1.0
     #   langsmith
 zstandard==0.26.0
     # via langsmith
+
+# Document readers, isolated from application credentials
+pypdf==7.4.2
+defusedxml==0.7.1

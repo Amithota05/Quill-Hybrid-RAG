@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .db import cache, db
 from .engine import Answer, Question, run, tracer
 from .neural import embed, rank
+from .questions import decompose
 from .security import (
     ORIGIN,
     SECURE,
@@ -33,6 +34,7 @@ from .security import (
     verify,
 )
 from .sources import SAMPLES, enqueue
+from .uploads import FORMATS, MAX_BINARY, upload_document
 
 STATIC = Path(__file__).parent / "static"
 WEBHOOK = secret("WEBHOOK_SECRET")
@@ -79,7 +81,14 @@ async def guard(req, call_next):
             length = req.headers.get("content-length", "0" if req.method == "DELETE" else "")
             if (
                 not re.fullmatch(r"[0-9]{1,7}", length)
-                or int(length) > 100000
+                or int(length)
+                > (
+                    MAX_BINARY
+                    if path == "/api/upload"
+                    and req.headers.get("content-type", "").split(";")[0].lower()
+                    in FORMATS.values()
+                    else 100000
+                )
                 or "transfer-encoding" in req.headers
             ):
                 raise HTTPException(413, "Request too large or missing length")
@@ -141,12 +150,8 @@ def sample(uid=Depends(signed_in)):
 
 @app.post("/api/upload", status_code=202)
 async def upload(req: Request, name: str, uid=Depends(signed_in)):
-    if req.headers.get("content-type", "").split(";")[0] not in (
-        "text/plain",
-        "text/markdown",
-    ):
-        raise HTTPException(415, "Text or Markdown only")
-    return await run_in_threadpool(enqueue, uid, name, await req.body())
+    mime = req.headers.get("content-type", "").split(";")[0].lower()
+    return await run_in_threadpool(upload_document, uid, name, await req.body(), mime)
 
 
 class Hook(BaseModel):
@@ -228,7 +233,11 @@ def clear(thread: uuid.UUID, uid=Depends(signed_in)):
 
 
 def begin(uid, data):
-    limit("ask:" + str(uid), 30)
+    try:
+        cost = len(decompose(data.question))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    limit("ask:" + str(uid), 30, cost=cost)
     if data.thread:
         history(data.thread, uid)
     return data.thread or uuid.uuid4()

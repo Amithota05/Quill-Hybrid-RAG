@@ -14,18 +14,22 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict, Field
 
 from .db import db
-from .grounding import focus_time_fact, supported_time_answer
+from .grounding import focus_time_fact, scoped_evidence, sentence_score, supported_time_answer
 from .neural import count
+from .questions import decompose
 from .retrieve import tools_for, words
 
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    question: str = Field(min_length=1, max_length=480, pattern=r"^[^\x00-\x08\x0b-\x1f]+$")
+    question: str = Field(
+        min_length=1, max_length=3840, pattern=r"^[^\x00-\x08\x0b\x0c\x0e-\x1f]+$"
+    )
     thread: UUID | None = None
 
 
 class State(TypedDict, total=False):
+    previous: dict
     owner: str
     thread: str
     question: str
@@ -40,6 +44,7 @@ class Citation(BaseModel):
     document_id: str
     file: str
     part: int
+    location: str | None = None
     quote: str
     cosine: float
     bm25: float
@@ -47,16 +52,40 @@ class Citation(BaseModel):
     fused_rank: int
 
 
+class Section(BaseModel):
+    question: str
+    answer: str
+    status: str
+    mode: str
+    tool: str
+    usage: dict[str, int]
+    latency_ms: int
+    memory_used: bool
+    references: list[int]
+
+
 class Answer(BaseModel):
+    sections: list[Section] = Field(default_factory=list)
     thread: str
     answer: str
     citations: list[Citation]
-    status: Literal["answered", "insufficient_evidence", "catalog"]
+    status: Literal["answered", "insufficient_evidence", "catalog", "partial"]
     mode: str
     tool: str
     memory_used: bool
     latency_ms: int
     usage: dict[str, int]
+
+
+def last_topic(question, result):
+    for part in reversed(result.get("sections", [])):
+        if part["references"]:
+            return {
+                "question": part["question"],
+                "file": result["citations"][part["references"][0] - 1]["file"],
+            }
+    if result.get("citations"):
+        return {"question": question, "file": result["citations"][0]["file"]}
 
 
 def plan(state):
@@ -74,16 +103,21 @@ def plan(state):
         q,
         re.I,
     ):
-        with db(state["owner"], True) as c:
-            prev = c.execute(
-                """SELECT question,result FROM turns WHERE thread=%s AND result->>'status'='answered'
-            ORDER BY seq DESC LIMIT 1""",
-                (state["thread"],),
-            ).fetchone()
+        prev = state.get("previous")
+        if not prev:
+            with db(state["owner"], True) as c:
+                row = c.execute(
+                    """SELECT question,result FROM turns WHERE thread=%s
+                    AND result->>'status' IN ('answered','partial')
+                    AND jsonb_array_length(result->'citations') > 0
+                    ORDER BY seq DESC LIMIT 1""",
+                    (state["thread"],),
+                ).fetchone()
+            if row:
+                prev = last_topic(row["question"], row["result"])
         if prev:
             memory_used = True
-            topic = prev["result"]["citations"][0]["file"]
-            query = f"{q} Topic: {topic}. Previous question: {prev['question'][:160]}"
+            query = f"{query} Topic: {prev['file']}. Previous question: {prev['question'][:160]}"
     return {"tool": "search_sources", "query": query, "memory_used": memory_used}
 
 
@@ -143,6 +177,9 @@ def generate(query, evidence):
     draft = Draft.model_validate_json(obj["message"]["content"])
     if not all(1 <= i <= len(evidence) for i in draft.references):
         raise ValueError("Invalid references")
+    draft.answer = re.sub(r"\[\d+\]", "", draft.answer).strip()
+    if not draft.answer:
+        raise ValueError("Empty draft")
     cites = [evidence[i - 1] for i in dict.fromkeys(draft.references)]
     return dict(
         answer=draft.answer + " " + " ".join(f"[{i}]" for i in range(1, len(cites) + 1)),
@@ -157,7 +194,7 @@ def generate(query, evidence):
 
 
 def compose(state):
-    hits = state["hits"]
+    hits = scoped_evidence(state["question"], state["hits"])
     if not hits or hits[0]["rerank"] < -4 or (hits[0]["cosine"] < 0.23 and hits[0]["bm25"] == 0):
         return {
             "result": dict(
@@ -204,7 +241,7 @@ def compose(state):
     parts = []
     for i, hit in enumerate(evidence, 1):
         sentences = re.split(r"(?<=[.!?])\s+", hit["quote"])
-        best = max(sentences, key=lambda s: len(focus.intersection(words(s))))
+        best = max(sentences, key=lambda s: sentence_score(state["question"], focus, s))
         if not focus.intersection(words(best)):
             best = hit["quote"]
         parts.append(f"{best} [{i}]")
@@ -255,7 +292,7 @@ def tracer():
         )
 
 
-def run(owner, thread, question):
+def run_one(owner, thread, question, previous=None):
     start = perf_counter()
     span = None
     try:
@@ -265,7 +302,12 @@ def run(owner, thread, question):
         logging.warning("Trace unavailable")
     try:
         for step in graph.stream(
-            {"owner": str(owner), "thread": str(thread), "question": question},
+            {
+                "owner": str(owner),
+                "thread": str(thread),
+                "question": question,
+                "previous": previous or {},
+            },
             stream_mode="updates",
         ):
             name, changes = next(iter(step.items()))
@@ -309,3 +351,63 @@ def run(owner, thread, question):
             except Exception:
                 logging.warning("Trace end failed")
     yield "result", output
+
+
+def run(owner, thread, question):
+    """Run one graph per question. Commit a single turn only after all graphs finish."""
+    questions = decompose(question)
+    if len(questions) == 1:
+        yield from run_one(owner, thread, questions[0])
+        return
+    start = perf_counter()
+    sections = []
+    citations = []
+    ids = {}
+    previous = None
+    for index, q in enumerate(questions, 1):
+        yield "stage", {"step": "question", "index": index, "total": len(questions)}
+        for event, data in run_one(owner, thread, q, previous):
+            if event == "result":
+                item = data
+            else:
+                yield event, data
+        previous = last_topic(q, item) or previous
+        refs = []
+        for c in item["citations"]:
+            key = (c["document_id"], c["part"])
+            if key not in ids:
+                citations.append(c)
+                ids[key] = len(citations)
+            refs.append(ids[key])
+
+        def renumber(m):
+            n = int(m.group(1))
+            return f"[{refs[n - 1]}]" if 1 <= n <= len(refs) else m.group()
+
+        text = re.sub(r"\[(\d{1,3})\]", renumber, item["answer"])
+        section = Section(**{**item, "question": q, "answer": text, "references": refs})
+        sections.append(section)
+        yield "section", section.model_dump()
+    statuses = {s.status for s in sections}
+    status = (
+        "insufficient_evidence"
+        if statuses == {"insufficient_evidence"}
+        else "partial"
+        if "insufficient_evidence" in statuses
+        else "catalog"
+        if statuses == {"catalog"}
+        else "answered"
+    )
+    combined = Answer(
+        thread=str(thread),
+        sections=sections,
+        citations=citations,
+        answer="\n\n".join(f"{i}. {s.question}\n{s.answer}" for i, s in enumerate(sections, 1)),
+        mode="multi",
+        status=status,
+        tool="decompose",
+        memory_used=any(s.memory_used for s in sections),
+        usage={k: sum(s.usage[k] for s in sections) for k in ("input", "output")},
+        latency_ms=round((perf_counter() - start) * 1000),
+    )
+    yield "result", combined.model_dump()

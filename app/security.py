@@ -54,14 +54,15 @@ class Challenge(BaseModel):
     code: str = Field(default="", pattern=r"^([0-9]{6})?$")
 
 
-def limit(key, n, period=60):
+def limit(key, n, period=60, *, cost=1):
     value = cache.eval(
-        """local n=redis.call('INCR',KEYS[1])
-    if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end
+        """local n=redis.call('INCRBY',KEYS[1],ARGV[2])
+    if n==tonumber(ARGV[2]) then redis.call('EXPIRE',KEYS[1],ARGV[1]) end
     return n""",
         1,
         "rate:" + key,
         period,
+        cost,
     )
     if value > n:
         raise HTTPException(

@@ -22,7 +22,7 @@ if ($WithLLM) {
     docker compose --profile llm up -d ollama
     if ($LASTEXITCODE -ne 0) { throw 'Could not start Ollama.' }
     for ($i=0; $i -lt 45; $i++) {
-        docker compose exec -T ollama ollama list *> $null
+        cmd.exe /d /c "docker compose exec -T ollama ollama list >nul 2>&1"
         if ($LASTEXITCODE -eq 0) { break }
         Start-Sleep -Seconds 2
     }

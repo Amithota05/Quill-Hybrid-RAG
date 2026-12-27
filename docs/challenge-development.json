@@ -1,0 +1,711 @@
+{
+  "environment": "Development replay. Extractive mode, local ONNX and in-process FastAPI with in-memory storage and NumPy cosine. No live pgvector, Redis or Ollama in this run.",
+  "initial_probes": [
+    {
+      "question": "For Atlas production, how far back does the snapshot history go?",
+      "expected": "Continuity.pdf#2",
+      "phrase": "35 days",
+      "answer": "Atlas production snapshots run every 4 hours. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#2"
+      ],
+      "conflicts": [
+        "4 hours"
+      ],
+      "passed": false
+    },
+    {
+      "question": "Which group is accountable for rehearsing restores in the Atlas test environment (staging)?",
+      "expected": "Continuity.pdf#9",
+      "phrase": "Developer Tools",
+      "answer": "Atlas staging restore drills take place every 16 weeks. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#9"
+      ],
+      "conflicts": [],
+      "passed": false
+    },
+    {
+      "question": "For the Orion checkout rollout, at what error rate and for how long do we reverse course?",
+      "expected": "Deployments.txt#1",
+      "phrase": "1 percent for 7 consecutive minutes",
+      "answer": "For an Orion checkout release, begin with 3 percent of traffic. [1]\nFor an Orion search release, begin with 8 percent of traffic. [2]",
+      "mode": "extractive",
+      "citations": [
+        "Deployments.txt#1",
+        "Deployments.txt#2"
+      ],
+      "conflicts": [
+        "3 percent"
+      ],
+      "passed": false
+    },
+    {
+      "question": "A Boreal admin requested emergency privileges. How long until those rights lapse?",
+      "expected": "Boreal.md#5",
+      "phrase": "15 minutes",
+      "answer": "Boreal emergency access expires after 15 minutes. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Boreal.md#5"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "At Northwind, whose job is it to check access for contractors?",
+      "expected": "Access handbook.docx#3",
+      "phrase": "sponsoring manager",
+      "answer": "Northwind contractor access reviews occur every 21 days. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Access handbook.docx#3"
+      ],
+      "conflicts": [],
+      "passed": false
+    },
+    {
+      "question": "What is the maximum permitted data loss window for Atlas production (RPO)?",
+      "expected": "Continuity.pdf#3",
+      "phrase": "4 hours",
+      "answer": "The Atlas production recovery point objective (RPO) is 4 hours. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#3"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "Who is in charge of the keys used to sign at Northwind?",
+      "expected": "Access handbook.docx#7",
+      "phrase": "Key Operations",
+      "answer": "Credential: Northwind signing keys | Rotation interval: 17 days | Owner: Key Operations [1]",
+      "mode": "extractive",
+      "citations": [
+        "Access handbook.docx#7"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "At Orion, how soon must we respond to a P1 alert?",
+      "expected": "Deployments.txt#5",
+      "phrase": "3 minutes",
+      "answer": "Orion incident severity P1 requires an acknowledgement within 3 minutes and updates every 10 minutes. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Deployments.txt#5"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "Which manager approves a Boreal signing key exception?",
+      "expected": null,
+      "phrase": null,
+      "answer": "Boreal emergency access expires after 15 minutes. [1]\nBoreal signing keys rotate every 28 days. [2]",
+      "mode": "extractive",
+      "citations": [
+        "Boreal.md#5",
+        "Boreal.md#6"
+      ],
+      "conflicts": [],
+      "passed": false
+    },
+    {
+      "question": "How much does an Atlas production restore drill cost?",
+      "expected": null,
+      "phrase": null,
+      "answer": "Atlas production restore drills take place every 8 weeks. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#4"
+      ],
+      "conflicts": [],
+      "passed": false
+    }
+  ],
+  "summary": {
+    "probe_passes": 10,
+    "probes": 10,
+    "documents": 4,
+    "passages": 39,
+    "labeled": 24,
+    "first_correct": 24,
+    "recall": 1.0,
+    "rouge_l": 0.8374198642774494,
+    "expected_phrase": 24,
+    "joint_pass": 24,
+    "exact_citations": 24,
+    "batch_passes": 3,
+    "batches": 3,
+    "declined": 6,
+    "unsupported": 6
+  },
+  "results": [
+    {
+      "question": "How long are Atlas production snapshots retained?",
+      "answer": "Atlas production snapshots are retained for 35 days. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#2",
+      "citations": [
+        "Continuity.pdf#2"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How frequently are Atlas staging snapshots taken?",
+      "answer": "Atlas staging snapshots run every 12 hours. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#7",
+      "citations": [
+        "Continuity.pdf#7"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How long does Atlas keep its staging snapshots?",
+      "answer": "Atlas staging snapshots are retained for 9 days. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#7",
+      "citations": [
+        "Continuity.pdf#7"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "What is the recovery time objective for Atlas production?",
+      "answer": "The Atlas production recovery time objective (RTO) is 75 minutes. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#3",
+      "citations": [
+        "Continuity.pdf#3"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.9473684210526316
+    },
+    {
+      "question": "What is the Atlas staging RPO?",
+      "answer": "The Atlas staging recovery point objective (RPO) is 12 hours. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#8",
+      "citations": [
+        "Continuity.pdf#8"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.9473684210526316
+    },
+    {
+      "question": "Who owns Atlas production restore drills?",
+      "answer": "The Reliability team owns the drills. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#4",
+      "citations": [
+        "Continuity.pdf#4"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How often does Atlas rehearse a staging restore?",
+      "answer": "Atlas staging restore drills take place every 16 weeks. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#9",
+      "citations": [
+        "Continuity.pdf#9"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "Which team handles PAY-407 for Atlas?",
+      "answer": "A duplicate Atlas payout with code PAY-407 must be routed to the Ledger team. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#12",
+      "citations": [
+        "Continuity.pdf#12"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.27272727272727276
+    },
+    {
+      "question": "Where should I route an Atlas PAY-470 error?",
+      "answer": "An Atlas payout rejected with code PAY-470 goes to the Routing team. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#13",
+      "citations": [
+        "Continuity.pdf#13"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.3
+    },
+    {
+      "question": "Which team handles PAY-704 on Atlas?",
+      "answer": "A timed-out Atlas payout with code PAY-704 goes to the Settlement team. [1]",
+      "mode": "extractive",
+      "expected": "Continuity.pdf#14",
+      "citations": [
+        "Continuity.pdf#14"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.36363636363636365
+    },
+    {
+      "question": "How frequently are Northwind employee access reviews conducted?",
+      "answer": "Northwind employee access reviews occur every 180 days. [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#2",
+      "citations": [
+        "Access handbook.docx#2"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How frequently are Northwind contractor access reviews conducted?",
+      "answer": "Northwind contractor access reviews occur every 21 days. [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#3",
+      "citations": [
+        "Access handbook.docx#3"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "When does Northwind emergency access expire?",
+      "answer": "Northwind emergency access expires after 45 minutes. [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#4",
+      "citations": [
+        "Access handbook.docx#4"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "What is the rotation interval for Northwind signing keys?",
+      "answer": "Credential: Northwind signing keys | Rotation interval: 17 days | Owner: Key Operations [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#7",
+      "citations": [
+        "Access handbook.docx#7"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.6666666666666666
+    },
+    {
+      "question": "Who owns Northwind deployment keys?",
+      "answer": "Credential: Northwind deployment keys | Rotation interval: 41 days | Owner: Release Engineering [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#8",
+      "citations": [
+        "Access handbook.docx#8"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.3529411764705882
+    },
+    {
+      "question": "How often must Northwind audit keys be rotated?",
+      "answer": "Credential: Northwind audit keys | Rotation interval: 83 days | Owner: Compliance Engineering [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#9",
+      "citations": [
+        "Access handbook.docx#9"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.6666666666666665
+    },
+    {
+      "question": "How quickly should a lost device be reported at Northwind?",
+      "answer": "Northwind lost device incidents must be reported within 12 minutes to the endpoint desk. [1]",
+      "mode": "extractive",
+      "expected": "Access handbook.docx#11",
+      "citations": [
+        "Access handbook.docx#11"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.8333333333333333
+    },
+    {
+      "question": "How long are Boreal staging snapshots retained?",
+      "answer": "Boreal staging snapshots are retained for 5 days. [1]",
+      "mode": "extractive",
+      "expected": "Boreal.md#2",
+      "citations": [
+        "Boreal.md#2"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "What is the Boreal production recovery time objective?",
+      "answer": "The Boreal production recovery time objective (RTO) is 35 minutes. [1]",
+      "mode": "extractive",
+      "expected": "Boreal.md#3",
+      "citations": [
+        "Boreal.md#3"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.9473684210526316
+    },
+    {
+      "question": "Which team handles PAY-407 for Boreal?",
+      "answer": "A duplicate Boreal payout with code PAY-407 goes to the Disputes team. [1]",
+      "mode": "extractive",
+      "expected": "Boreal.md#4",
+      "citations": [
+        "Boreal.md#4"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "When does Boreal emergency access expire?",
+      "answer": "Boreal emergency access expires after 15 minutes. [1]",
+      "mode": "extractive",
+      "expected": "Boreal.md#5",
+      "citations": [
+        "Boreal.md#5"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "When does the Orion checkout deployment freeze start?",
+      "answer": "The Orion checkout deployment freeze starts at 18:30 UTC on Friday. [1]",
+      "mode": "extractive",
+      "expected": "Deployments.txt#3",
+      "citations": [
+        "Deployments.txt#3"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "When does the Orion search deployment freeze start?",
+      "answer": "The Orion search deployment freeze starts at 21:00 UTC on Thursday. [1]",
+      "mode": "extractive",
+      "expected": "Deployments.txt#4",
+      "citations": [
+        "Deployments.txt#4"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How quickly must a P2 Orion incident be acknowledged?",
+      "answer": "Orion incident severity P2 requires an acknowledgement within 20 minutes and updates every 45 minutes. [1]",
+      "mode": "extractive",
+      "expected": "Deployments.txt#6",
+      "citations": [
+        "Deployments.txt#6"
+      ],
+      "fact_present": true,
+      "id_recall": 1.0,
+      "rouge_l": 0.8
+    }
+  ],
+  "negative_results": [
+    {
+      "question": "Which team handles PAY-999 for Atlas?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    },
+    {
+      "question": "What is the Boreal annual travel reimbursement allowance?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    },
+    {
+      "question": "What is the street address of the Northwind endpoint desk?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    },
+    {
+      "question": "How many engineers are on the Atlas Reliability team?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    },
+    {
+      "question": "What is the price of an Orion enterprise subscription?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    },
+    {
+      "question": "How long are Zephyr production snapshots retained?",
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "declined": true
+    }
+  ],
+  "batch_results": [
+    {
+      "input": "1. How long are Atlas production snapshots retained? 2. How often are they taken? 3. How long are Boreal production snapshots retained?",
+      "passed": true,
+      "checks": [
+        {
+          "question": "How long are Atlas production snapshots retained?",
+          "answer": "Atlas production snapshots are retained for 35 days. [1]",
+          "citations": [
+            "Continuity.pdf#2"
+          ],
+          "expected": [
+            "Continuity.pdf#2",
+            "35 days"
+          ],
+          "passed": true
+        },
+        {
+          "question": "How often are they taken?",
+          "answer": "Atlas production snapshots run every 4 hours. [1]",
+          "citations": [
+            "Continuity.pdf#2"
+          ],
+          "expected": [
+            "Continuity.pdf#2",
+            "4 hours"
+          ],
+          "passed": true
+        },
+        {
+          "question": "How long are Boreal production snapshots retained?",
+          "answer": "Boreal production snapshots are retained for 60 days. [2]",
+          "citations": [
+            "Boreal.md#1"
+          ],
+          "expected": [
+            "Boreal.md#1",
+            "60 days"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "input": "Which team handles PAY-407 for Boreal? Which team handles PAY-407 for Atlas? Which team handles PAY-999 for Atlas?",
+      "passed": true,
+      "checks": [
+        {
+          "question": "Which team handles PAY-407 for Boreal?",
+          "answer": "A duplicate Boreal payout with code PAY-407 goes to the Disputes team. [1]",
+          "citations": [
+            "Boreal.md#4"
+          ],
+          "expected": [
+            "Boreal.md#4",
+            "Disputes"
+          ],
+          "passed": true
+        },
+        {
+          "question": "Which team handles PAY-407 for Atlas?",
+          "answer": "A duplicate Atlas payout with code PAY-407 must be routed to the Ledger team. [2]",
+          "citations": [
+            "Continuity.pdf#12"
+          ],
+          "expected": [
+            "Continuity.pdf#12",
+            "Ledger"
+          ],
+          "passed": true
+        },
+        {
+          "question": "Which team handles PAY-999 for Atlas?",
+          "answer": "I could not find enough evidence in your sources to answer that.",
+          "citations": [],
+          "expected": null,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "input": "Who owns Northwind deployment keys?\nWhen does the Orion search deployment freeze start?\nHow long are Atlas staging snapshots retained?",
+      "passed": true,
+      "checks": [
+        {
+          "question": "Who owns Northwind deployment keys?",
+          "answer": "Credential: Northwind deployment keys | Rotation interval: 41 days | Owner: Release Engineering [1]",
+          "citations": [
+            "Access handbook.docx#8"
+          ],
+          "expected": [
+            "Access handbook.docx#8",
+            "Release Engineering"
+          ],
+          "passed": true
+        },
+        {
+          "question": "When does the Orion search deployment freeze start?",
+          "answer": "The Orion search deployment freeze starts at 21:00 UTC on Thursday. [2]",
+          "citations": [
+            "Deployments.txt#4"
+          ],
+          "expected": [
+            "Deployments.txt#4",
+            "21:00 UTC"
+          ],
+          "passed": true
+        },
+        {
+          "question": "How long are Atlas staging snapshots retained?",
+          "answer": "Atlas staging snapshots are retained for 9 days. [3]",
+          "citations": [
+            "Continuity.pdf#7"
+          ],
+          "expected": [
+            "Continuity.pdf#7",
+            "9 days"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "probe_results": [
+    {
+      "question": "For Atlas production, how far back does the snapshot history go?",
+      "expected": "Continuity.pdf#2",
+      "phrase": "35 days",
+      "answer": "Atlas production snapshots are retained for 35 days. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#2"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "Which group is accountable for rehearsing restores in the Atlas test environment (staging)?",
+      "expected": "Continuity.pdf#9",
+      "phrase": "Developer Tools",
+      "answer": "Atlas staging restore drills take place every 16 weeks. The Developer Tools team owns the drills. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#9"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "For the Orion checkout rollout, at what error rate and for how long do we reverse course?",
+      "expected": "Deployments.txt#1",
+      "phrase": "1 percent for 7 consecutive minutes",
+      "answer": "Roll back the Orion checkout release if errors exceed 1 percent for 7 consecutive minutes. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Deployments.txt#1"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "A Boreal admin requested emergency privileges. How long until those rights lapse?",
+      "expected": "Boreal.md#5",
+      "phrase": "15 minutes",
+      "answer": "Boreal emergency access expires after 15 minutes. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Boreal.md#5"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "At Northwind, whose job is it to check access for contractors?",
+      "expected": "Access handbook.docx#3",
+      "phrase": "sponsoring manager",
+      "answer": "Northwind contractor access reviews occur every 21 days. The sponsoring manager is responsible. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Access handbook.docx#3"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "What is the maximum permitted data loss window for Atlas production (RPO)?",
+      "expected": "Continuity.pdf#3",
+      "phrase": "4 hours",
+      "answer": "The Atlas production recovery point objective (RPO) is 4 hours. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Continuity.pdf#3"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "Who is in charge of the keys used to sign at Northwind?",
+      "expected": "Access handbook.docx#7",
+      "phrase": "Key Operations",
+      "answer": "Credential: Northwind signing keys | Rotation interval: 17 days | Owner: Key Operations [1]",
+      "mode": "extractive",
+      "citations": [
+        "Access handbook.docx#7"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "At Orion, how soon must we respond to a P1 alert?",
+      "expected": "Deployments.txt#5",
+      "phrase": "3 minutes",
+      "answer": "Orion incident severity P1 requires an acknowledgement within 3 minutes and updates every 10 minutes. [1]",
+      "mode": "extractive",
+      "citations": [
+        "Deployments.txt#5"
+      ],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "Which manager approves a Boreal signing key exception?",
+      "expected": null,
+      "phrase": null,
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "mode": "extractive",
+      "citations": [],
+      "conflicts": [],
+      "passed": true
+    },
+    {
+      "question": "How much does an Atlas production restore drill cost?",
+      "expected": null,
+      "phrase": null,
+      "answer": "I could not find enough evidence in your sources to answer that.",
+      "mode": "extractive",
+      "citations": [],
+      "conflicts": [],
+      "passed": true
+    }
+  ]
+}

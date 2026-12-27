@@ -1,5 +1,15 @@
 # Verification record
 
+## v2 development checks
+
+The original 42 tests, smoke test and seven-question replay passed during development on native PostgreSQL, pgvector, Redis, API and worker processes. Subsequent full-stack and Ollama runs were interrupted by an external telemetry approval block. Docker Engine was unavailable on the build host.
+
+For the final revision, IP sockets were disabled. An in-process FastAPI test harness used synthetic identities, in-memory persistence and NumPy cosine similarity in place of the PostgreSQL query. It ran the real parsers, ONNX models, BM25, fusion, LangGraph, extractive answers and SSE. 58 tests passed in this subset. This excludes the live service module and Redis test. Desktop and mobile Chromium checks used a replayed API stream, including citation locations and reopening a conversation. The full suite and evaluation commands in [V2.md](V2.md) are the integration checks for your checkout.
+
+The [offline challenge report](challenge-development.json) records this limited environment. The ten harder probes went from 4 to 10 passing after changes to scope checks and sentence selection. The cases were used for development. Exact fixture scores cannot predict performance on unseen documents or in Ollama mode.
+
+## v1 verification history
+
 Local checks used Linux x86-64, Python 3.12.16, PostgreSQL 17.12 with pgvector 0.8.0, Redis 8.0.2 and ONNX Runtime. Authentication was exercised with SCRAM database credentials and a password-protected Redis server. The checks used isolated, disposable databases and synthetic data.
 
 | Check | Outcome |

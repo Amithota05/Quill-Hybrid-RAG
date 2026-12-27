@@ -26,6 +26,8 @@ FROM runtime AS check
 USER root
 COPY tests/requirements.txt test-requirements.txt
 RUN pip install --no-cache-dir -r test-requirements.txt && pip check
+COPY tools/challenge_data tools/challenge_data
+COPY tools/challenge.py tools/challenge.json ./tools/
 COPY tests tests
 USER 10001:10001
 CMD ["python","-m","pytest","-q","-p","no:cacheprovider"]

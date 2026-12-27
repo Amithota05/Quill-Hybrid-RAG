@@ -1,6 +1,12 @@
-# Quill • Hybrid RAG and agentic knowledge engine
+# Quill v2 • Hybrid RAG and agentic knowledge engine
 
 Ask a question about your own runbooks and inspect the actual passage behind each answer. Quill runs locally with FastAPI, LangGraph, PostgreSQL + pgvector, Redis, ONNX Runtime and Docker Compose. It includes a responsive browser UI and a four-document synthetic incident-management handbook.
+
+**[Upgrade an existing installation or try the v2 demo](docs/V2.md)**
+
+Send up to eight questions together. Quill answers each one separately, shows the supporting PDF page or Word table row, and marks unsupported questions individually. The challenge set tests conflicting policies, look-alike error codes and follow-ups across documents.
+
+![Quill showing two cited answers and one unsupported question](docs/quill-v2.png)
 
 **Try it.** Ask “How long are backups retained?” and then “How often are they taken?” in the same chat. You should find 30 days and 6 hours. Open a citation to see its full passage and ranking signals. Inspect JSON exposes the exact API response.
 
@@ -20,7 +26,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 On Linux or macOS with OpenSSL, run `sh start.sh`. The script uses the same stack. For non-x86 systems, use a compatible amd64 Docker environment and expect slower emulation.
 
-Open [http://localhost:8080](http://localhost:8080). Use the exact host because browser writes enforce Origin. Create an account with a 3–32 character username and at least 12 password characters. Select **Load sample handbook**, wait for four indexed sources, and choose a suggested question. You can upload your own UTF-8 .txt and .md files. Use a simple filename with letters, numbers, spaces, underscores or hyphens. Limits are 64 KiB, 160 passages per file and 32 files per account.
+Open [http://localhost:8080](http://localhost:8080). Use the exact host because browser writes enforce Origin. Create an account with a 3–32 character username and at least 12 password characters. Select **Load sample handbook**, wait for four indexed sources, and choose a suggested question. Add text PDFs or DOCX documents up to 5 MiB each, or UTF-8 TXT and MD files up to 64 KiB each. Scans require OCR before upload. Each account supports 32 files of up to 160 passages each. See [format limits](docs/V2.md#file-handling).
 
 Enable optional MFA from the left menu. Re-enter your password, save the setup key privately, scan the QR in an authenticator app and enter a six-digit code. Upon signing back in use a fresh code. There are no default credentials or automatic recovery.
 
@@ -82,7 +88,10 @@ docker compose ps -a
 docker compose exec -T api python -m tools.live
 docker compose --profile test run --rm --build tests
 docker compose --profile eval run --rm --build evaluate
+docker compose --profile eval run --rm --build evaluate python -m tools.challenge
 ```
+
+The final command runs the [43-request mixed-format challenge](docs/V2.md#evaluation). The table below covers the original 10-question evaluator.
 
 The setup service should exit successfully with code 0. The API, cache, worker and database should be healthy. The RAGAS evaluator uses a disposable sample account. It measures ID-based context recall over **final cited passages** and ROUGE-L F1 against reference answers. It also checks three unsupported questions. There is no external judge or evaluation key. RAGAS 0.4.4 may print legacy metric import warnings. Its version is pinned.
 
@@ -106,7 +115,7 @@ All endpoints except registration, sign-in, the signed webhook, health, UI asset
 | GET | /api/me | Account information and CSRF token |
 | POST | /api/mfa/start, /api/mfa/confirm | Password-confirmed TOTP enrollment |
 | POST | /api/sample | Queue the sample handbook |
-| POST | /api/upload?name=Runbook.md | Send the raw UTF-8 text body with text/plain or text/markdown |
+| POST | /api/upload?name=Runbook.md | Send raw TXT, MD, PDF or DOCX bytes with matching content type |
 | GET, DELETE | /api/docs, /api/docs/{id} | List jobs or remove a source and turns citing it |
 | POST | /api/ask, /api/stream | Submit question and optional thread UUID, receive JSON or SSE |
 | GET, DELETE | /api/threads, /api/threads/{id} | List, open or remove conversations |
@@ -126,7 +135,9 @@ All endpoints except registration, sign-in, the signed webhook, health, UI asset
 
 Read the [security review](docs/SECURITY.md), [interview guide](docs/INTERVIEW.md) and [model notices](models/NOTICE.md) before publishing. No real employer documents, private keys or sample credentials belong in this repository.
 
-## Publish from PowerShell
+## First publication from PowerShell
+
+If you already have a Git remote, use the [upgrade guide](docs/V2.md) and open a pull request on your existing repository.
 
 Create an empty GitHub repository named Quill-Hybrid-RAG. Leave GitHub's README, license and gitignore options unchecked. From the extracted project folder run the commands below. Replace YOUR_USERNAME with your own GitHub username.
 

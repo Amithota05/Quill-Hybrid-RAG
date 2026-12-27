@@ -56,6 +56,10 @@ def validate(name, raw):
 
 def enqueue(owner, name, raw):
     text = validate(name, raw)
+    return store_document(owner, name, text)
+
+
+def store_document(owner, name, text):
     fingerprint = hashlib.sha256(text.encode()).hexdigest()
     with db(owner) as c:
         c.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (str(owner),))

@@ -45,6 +45,19 @@ jobs:
           if total < 3 or passed != total:
               sys.exit("Unsupported-question regression")
           PY
+      - name: Evaluate mixed files and decomposed queries
+        run: |
+          docker compose --profile eval run --rm -T --no-deps evaluate python -m tools.challenge > "$RUNNER_TEMP/challenge.json"
+          python3 - "$RUNNER_TEMP/challenge.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as report:
+              s = json.load(report)["summary"]
+          print(s)
+          if not (s["labeled"] == 24 and s["joint_pass"] >= 22 and s["exact_citations"] >= 22
+                  and s["declined"] == s["unsupported"] == 6 and s["batch_passes"] == s["batches"] == 3
+                  and s["probes"] == 10):
+              sys.exit("Quill v2 regression. Run python -m tools.challenge in the evaluation image.")
+          PY
       - name: Service status
         if: failure()
         run: docker compose ps -a
