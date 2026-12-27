@@ -1,0 +1,27 @@
+name: Quill checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate assets and build the stack
+        run: |
+          sha256sum -c models/SHA256SUMS
+          sh start.sh
+      - name: Run application and security tests
+        run: docker compose --profile test run --rm --build tests
+      - name: Audit locked runtime dependencies
+        run: |
+          pipx run pip-audit --no-deps --disable-pip -r requirements.txt
+      - name: Service status
+        if: failure()
+        run: docker compose ps -a
+      - name: Clean up ephemeral CI containers
+        if: always()
+        run: docker compose down --volumes

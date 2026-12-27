@@ -1,0 +1,108 @@
+{
+  "id_recall": 1.0,
+  "rouge_l": 0.8319113756613756,
+  "unanswerable_passes": 3,
+  "unanswerable_cases": 3,
+  "results": [
+    {
+      "question": "How long are backups retained?",
+      "mode": "extractive",
+      "citations": [
+        "Backup policy.md#1"
+      ],
+      "answer": "Encrypted backups are retained for 30 days. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How quickly must a SEV-1 page be acknowledged?",
+      "mode": "extractive",
+      "citations": [
+        "Incident handbook.md#1"
+      ],
+      "answer": "For a SEV-1 incident, the primary on-call engineer must acknowledge the page within 5 minutes. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 0.7857142857142858
+    },
+    {
+      "question": "What is the RTO?",
+      "mode": "extractive",
+      "citations": [
+        "Backup policy.md#2"
+      ],
+      "answer": "The recovery time objective (RTO) is 2 hours and the recovery point objective (RPO) is 6 hours for production databases. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 0.5185185185185185
+    },
+    {
+      "question": "When do contractor accounts expire?",
+      "mode": "extractive",
+      "citations": [
+        "Access controls.md#1"
+      ],
+      "answer": "Contractor accounts expire after 90 days. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "What is the rollback threshold?",
+      "mode": "extractive",
+      "citations": [
+        "Release checklist.md#1"
+      ],
+      "answer": "If the error rate exceeds 2 percent for 3 consecutive minutes, roll back the release. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 0.7857142857142856
+    },
+    {
+      "question": "How often do we rotate service account keys?",
+      "mode": "extractive",
+      "citations": [
+        "Access controls.md#2"
+      ],
+      "answer": "Rotate service account keys every 60 days. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How long after recovery is the postmortem due?",
+      "mode": "extractive",
+      "citations": [
+        "Incident handbook.md#2"
+      ],
+      "answer": "After recovery, the incident commander publishes a blameless postmortem within 48 hours. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 0.6666666666666666
+    },
+    {
+      "question": "How many reviewers are required for production changes?",
+      "mode": "extractive",
+      "citations": [
+        "Release checklist.md#2"
+      ],
+      "answer": "Production changes require approval from two reviewers. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    },
+    {
+      "question": "How frequently do we test restores?",
+      "mode": "extractive",
+      "citations": [
+        "Backup policy.md#1"
+      ],
+      "answer": "Production database backups run every 6 hours. Encrypted backups are retained for 30 days. The platform team performs a restore drill every quarter. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 0.5625
+    },
+    {
+      "question": "How often must status updates be posted during an incident?",
+      "mode": "extractive",
+      "citations": [
+        "Incident handbook.md#1"
+      ],
+      "answer": "The incident commander posts a status update every 15 minutes until recovery. [1]",
+      "id_recall": 1.0,
+      "rouge_l": 1.0
+    }
+  ]
+}

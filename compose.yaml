@@ -1,0 +1,106 @@
+name: quill
+x-common: &common
+  build:
+    context: .
+    target: runtime
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+x-db: &database
+  PGHOST: db
+  PGDATABASE: quill
+x-api: &api
+  <<: *database
+  PGUSER: quill_api
+  PGPASSWORD: ${API_DB_KEY:?Run the startup script}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Run the startup script}
+  JWT_SECRET: ${JWT_SECRET:?Run the startup script}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Run the startup script}
+  MFA_KEY: ${MFA_KEY:?Run the startup script}
+  ORIGIN: ${ORIGIN:-http://localhost:8080}
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: quill
+      POSTGRES_PASSWORD: ${DB_ADMIN_KEY:?Run the startup script}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres -d quill"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  cache:
+    image: redis:8-alpine
+    user: redis
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    command: ["sh","-ec","printf 'requirepass %s\\n' \"$$REDISCLI_AUTH\" | redis-server - --save '' --appendonly no"]
+    healthcheck:
+      test: ["CMD-SHELL","redis-cli ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  setup:
+    <<: *common
+    environment:
+      <<: *database
+      PGUSER: postgres
+      PGPASSWORD: ${DB_ADMIN_KEY}
+      API_DB_KEY: ${API_DB_KEY}
+      WORKER_DB_KEY: ${WORKER_DB_KEY:?Run the startup script}
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["python","-m","app.bootstrap"]
+  worker:
+    <<: *common
+    restart: unless-stopped
+    environment:
+      <<: *database
+      PGUSER: quill_ingest
+      PGPASSWORD: ${WORKER_DB_KEY}
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    command: ["python","-m","app.worker"]
+    healthcheck:
+      test: ["CMD","python","-c","import os,time; assert time.time()-os.stat('/tmp/quill-worker').st_mtime<180"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  api:
+    <<: *common
+    restart: unless-stopped
+    environment:
+      <<: *api
+      GENERATOR: ${GENERATOR:-extractive}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    depends_on:
+      setup: {condition: service_completed_successfully}
+      cache: {condition: service_healthy}
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  ollama:
+    image: ollama/ollama:0.40.26
+    profiles: [llm]
+    volumes: ["weights:/root/.ollama"]
+  evaluate:
+    profiles: [eval]
+    build: {context: ., target: evaluation}
+    environment:
+      QUILL_URL: http://api:8080
+      ORIGIN: ${ORIGIN:-http://localhost:8080}
+  tests:
+    profiles: [test]
+    build: {context: ., target: check}
+    environment:
+      <<: *api
+      QUILL_URL: http://api:8080
+volumes:
+  pgdata:
+  weights:

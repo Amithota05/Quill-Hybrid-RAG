@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.onnx binary
+models/*/tokenizer.json -text
+*.png binary

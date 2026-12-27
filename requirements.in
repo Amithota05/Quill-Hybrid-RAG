@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+psycopg[binary]
+redis
+langgraph
+argon2-cffi
+cryptography
+pyjwt
+pyotp
+segno
+httpx[socks]
+numpy
+tokenizers==0.22.2
+onnxruntime
+langfuse>=4.7,<5

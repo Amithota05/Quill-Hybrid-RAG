@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quill · Knowledge workspace</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <template id="brand"
+      ><div class="brand">
+        <svg
+          width="34"
+          height="36"
+          viewBox="0 0 34 36"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 27C4 11 12 3 32 2L26 13 18 16 24 16Q19 26 8 27L24 9 5 29 3 35H0Z"
+          /></svg
+        >Quill
+      </div></template
+    >
+    <section id="gate" hidden>
+      <div class="cover">
+        <header></header>
+        <div class="ring"></div>
+        <div class="sun"></div>
+        <div class="hill"></div>
+        <div class="hill second"></div>
+        <div class="tag">
+          <small>KNOWLEDGE WORKSPACE</small>
+          <h1>Every answer<br />has a source.</h1>
+          <p>
+            Search your files, follow the evidence and pick up any conversation
+            where you left off.
+          </p>
+        </div>
+      </div>
+      <div class="enter">
+        <form id="login">
+          <header></header>
+          <small>YOUR PRIVATE LIBRARY</small>
+          <h2 id="formTitle">Create an account</h2>
+          <label
+            >Username<input
+              id="handle"
+              required
+              pattern="[a-zA-Z0-9_]{3,32}"
+              autocomplete="username"
+              placeholder="3–32 letters, numbers or _"
+          /></label>
+          <label
+            >Password<input
+              id="pass"
+              required
+              type="password"
+              minlength="12"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="12 or more characters"
+          /></label>
+          <label id="otpLabel" hidden
+            >Authenticator code, if enabled<input
+              id="otp"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              autocomplete="one-time-code"
+          /></label>
+          <button class="primary" id="enterBtn">Create workspace →</button
+          ><button type="button" id="toggle">
+            Already registered? Sign in
+          </button>
+        </form>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <aside id="rail">
+        <header></header>
+        <button class="primary" id="new">＋　New chat</button>
+        <div class="section">RECENT CHATS</div>
+        <div id="threads"></div>
+        <div class="account">
+          <b id="who"></b><button id="mfa">Set up MFA</button
+          ><button id="logout">Sign out</button>
+        </div>
+      </aside>
+      <main>
+        <nav>
+          <button id="menu" aria-label="Toggle navigation">☰</button
+          ><strong>Research desk</strong><span class="online">●　Connected</span
+          ><button id="sources">Library</button
+          ><button id="clear" hidden>Delete chat</button>
+        </nav>
+        <div id="scroll">
+          <div id="welcome">
+            <div class="emblem">✳</div>
+            <h1>Ask your library</h1>
+            <p id="hint">
+              Add your first source or explore the sample handbook.
+            </p>
+            <div id="samples">
+              <button id="demo" class="primary">Load sample handbook</button>
+            </div>
+            <div id="ideas" hidden>
+              <button>How long are backups retained?</button>
+              <button>What is the rollback threshold?</button>
+              <button>How quickly must a SEV-1 page be acknowledged?</button>
+              <button>List my sources</button>
+            </div>
+          </div>
+          <div id="messages" aria-live="polite"></div>
+        </div>
+        <footer>
+          <form id="chat">
+            <textarea
+              aria-label="Question"
+              id="question"
+              required
+              rows="2"
+              maxlength="480"
+              placeholder="Ask a question about your sources…"
+            ></textarea
+            ><button id="send" class="primary" aria-label="Send">↑</button>
+          </form>
+          <div class="note">
+            Check the cited passages before relying on an answer.
+          </div>
+        </footer>
+      </main>
+      <aside id="library">
+        <div class="libhead">
+          <strong>Source library</strong><span id="total">0</span
+          ><button id="closeLib">×</button>
+        </div>
+        <button id="add">＋　Add a file</button
+        ><input id="file" type="file" accept=".txt,.md" hidden />
+        <div class="note">UTF-8 TXT or MD · Up to 64 KiB</div>
+        <div id="docs"></div>
+        <button id="addDemo">Load sample handbook</button>
+        <div class="info">
+          <small>HOW SEARCH WORKS</small>
+          <p>
+            Keyword and semantic search find passages. A cross-encoder compares
+            them to your question before Quill cites the strongest matches.
+          </p>
+        </div>
+      </aside>
+    </section>
+    <dialog id="setup">
+      <form id="enroll">
+        <h2>Two-step sign-in</h2>
+        <p>
+          Use your current password to start. Save the setup key securely before
+          confirming. There is no automatic recovery.
+        </p>
+        <label
+          >Password<input
+            id="confirm"
+            type="password"
+            required
+            minlength="12"
+            autocomplete="current-password"
+        /></label>
+        <div id="second" hidden>
+          <p>Scan with an authenticator app or enter the key manually.</p>
+          <img id="qr" alt="Authenticator QR code" /><code id="seed"></code>
+          <label
+            >Six-digit code<input
+              id="code"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              autocomplete="one-time-code"
+          /></label>
+        </div>
+        <div id="mfaError" role="alert"></div>
+        <button id="activate" class="primary">Get setup key</button
+        ><button type="button" id="cancel">Cancel</button>
+      </form>
+    </dialog>
+    <div role="alert" id="toast" hidden></div>
+  </body>
+</html>

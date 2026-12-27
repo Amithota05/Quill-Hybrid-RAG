@@ -1,0 +1,12 @@
+[
+ ["How long are backups retained?","Backup policy.md",1,"Encrypted backups are retained for 30 days."],
+ ["How quickly must a SEV-1 page be acknowledged?","Incident handbook.md",1,"The on-call engineer must acknowledge the page within 5 minutes."],
+ ["What is the RTO?","Backup policy.md",2,"The recovery time objective is 2 hours."],
+ ["When do contractor accounts expire?","Access controls.md",1,"Contractor accounts expire after 90 days."],
+ ["What is the rollback threshold?","Release checklist.md",1,"Roll back if the error rate exceeds 2 percent for 3 consecutive minutes."],
+ ["How often do we rotate service account keys?","Access controls.md",2,"Rotate service account keys every 60 days."],
+ ["How long after recovery is the postmortem due?","Incident handbook.md",2,"Publish a blameless postmortem within 48 hours after recovery."],
+ ["How many reviewers are required for production changes?","Release checklist.md",2,"Production changes require approval from two reviewers."],
+ ["How frequently do we test restores?","Backup policy.md",1,"The platform team performs a restore drill every quarter."],
+ ["How often must status updates be posted during an incident?","Incident handbook.md",1,"The incident commander posts a status update every 15 minutes until recovery."]
+]
