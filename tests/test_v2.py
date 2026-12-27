@@ -189,3 +189,12 @@ def test_batch_charges_each_question(monkeypatch):
     monkeypatch.setattr(main, "limit", lambda key, maximum, cost: costs.append(cost))
     main.begin("demo", main.Question(question="A? B? C?"))
     assert costs == [3]
+
+
+def test_challenge_pdf_has_valid_cross_references():
+    """Line ending conversion shifts PDF offsets even when recovery mode works."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(ROOT / "challenge_data" / "Continuity.pdf", strict=True)
+    assert len(reader.pages) == 3
+    assert "PAY-407" in reader.pages[2].extract_text()

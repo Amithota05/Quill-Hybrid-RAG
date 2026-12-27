@@ -1,154 +1,142 @@
-# Quill v2 • Hybrid RAG and agentic knowledge engine
+# Quill
 
-Ask a question about your own runbooks and inspect the actual passage behind each answer. Quill runs locally with FastAPI, LangGraph, PostgreSQL + pgvector, Redis, ONNX Runtime and Docker Compose. It includes a responsive browser UI and a four-document synthetic incident-management handbook.
+[![Quill checks](https://github.com/Amithota05/Quill-Hybrid-RAG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Amithota05/Quill-Hybrid-RAG/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-28557a)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-1767ad)
 
-**[Upgrade an existing installation or try the v2 demo](docs/V2.md)**
+**Ask several questions about private documents and check the passage behind each answer.** Quill combines keyword and vector search, reranks passages, and can answer from source text or a local language model. Each question can be answered or declined independently.
 
-Send up to eight questions together. Quill answers each one separately, shows the supporting PDF page or Word table row, and marks unsupported questions individually. The challenge set tests conflicting policies, look-alike error codes and follow-ups across documents.
+[Quick start](#quick-start) · [Architecture](#architecture) · [Evaluation](#evaluation) · [API](docs/API.md) · [Security](docs/SECURITY.md) · [Release notes](CHANGELOG.md)
 
-![Quill showing two cited answers and one unsupported question](docs/quill-v2.png)
+![Quill answering a retention question from a PDF, identifying a team in a Word table and declining an unsupported error code](docs/quill-v2.png)
 
-**Try it.** Ask “How long are backups retained?” and then “How often are they taken?” in the same chat. You should find 30 days and 6 hours. Open a citation to see its full passage and ranking signals. Inspect JSON exposes the exact API response.
+## Quick start
 
-## Windows quick start
+Use Docker Desktop with Linux containers or Docker Engine with Compose v2, on x86-64 with AVX2. Allow at least 4 GB of Docker memory for the default stack and more for Ollama. The first build needs internet access. Both retrieval models are included. The default mode needs no API key or host Python installation.
 
-Use Docker Desktop with Linux containers, PowerShell and a current Docker Compose v2 or later. The intended development target is an x86-64 computer with AVX2. Allow several GB of free disk space. Give Docker around 4 GB of RAM for the default services and more for generation. Internet access is required to build images. The archive already contains both retrieval models. You need no paid AI key or host Python installation.
+```sh
+git clone https://github.com/Amithota05/Quill-Hybrid-RAG.git
+cd Quill-Hybrid-RAG
+```
 
-1. Extract the ZIP. In VS Code open the folder containing start.ps1, Dockerfile and compose.yaml.
-2. Start Docker Desktop. Open a PowerShell terminal in that folder.
-3. Run the commands below. The initialization script creates a private .env only if missing. It validates Compose, builds the services, waits for health checks, asks a question in a disposable account and deletes that account.
+**Windows PowerShell**
 
 ```powershell
-docker version
-docker compose version
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 ```
 
-On Linux or macOS with OpenSSL, run `sh start.sh`. The script uses the same stack. For non-x86 systems, use a compatible amd64 Docker environment and expect slower emulation.
+**Linux or macOS** with OpenSSL and a compatible amd64 runtime
 
-Open [http://localhost:8080](http://localhost:8080). Use the exact host because browser writes enforce Origin. Create an account with a 3–32 character username and at least 12 password characters. Select **Load sample handbook**, wait for four indexed sources, and choose a suggested question. Add text PDFs or DOCX documents up to 5 MiB each, or UTF-8 TXT and MD files up to 64 KiB each. Scans require OCR before upload. Each account supports 32 files of up to 160 passages each. See [format limits](docs/V2.md#file-handling).
+```sh
+sh start.sh
+```
 
-Enable optional MFA from the left menu. Re-enter your password, save the setup key privately, scan the QR in an authenticator app and enter a six-digit code. Upon signing back in use a fresh code. There are no default credentials or automatic recovery.
+Startup generates a private `.env` if missing, provisions the database, waits for healthy services and runs a smoke test. Open [localhost:8080](http://localhost:8080) and create an account. Keep the exact hostname for origin checks. The setup container exits after provisioning.
 
-## Choose the answer mode
+## Try it in two minutes
 
-- **Default extractive mode** selects relevant text from indexed passages. The answer contains source markers, and the UI shows the original passage. The dense encoder and cross-encoder are both real neural models. The default path runs without a generative LLM.
-- **Optional generative mode** runs Qwen2.5 1.5B locally in Ollama. With Docker Desktop running, use the following command. It downloads the additional Ollama image and about 1 GB of model weights. The smoke test checks that the response mode is ollama. The service can fall back to extraction on timeout or invalid output.
+Choose **Load sample handbook**. Wait for the four documents to finish indexing, then paste this message.
+
+```text
+How long are backups retained?
+How often are they taken?
+Who won the FIFA World Cup?
+```
+
+The first two answers should distinguish **30 days** of retention from a backup **every 6 hours**. Both facts come from one passage. The handbook has no World Cup result, so Quill should decline that part and mark the turn as partial.
+
+For a second demo, choose **Add files** and select all four files in [tools/challenge_data](tools/challenge_data). Ask the following together.
+
+```text
+Which team handles PAY-407 for Atlas?
+Which team handles PAY-407 for Boreal?
+Who owns Northwind deployment keys?
+Which team handles PAY-999 for Atlas?
+```
+
+Look for Ledger in the PDF, Disputes in the Markdown file, Release Engineering in the Word table and no citation for PAY-999. Expand a citation to see the source text and ranking signals. **Inspect JSON** shows per-question references, usage, latency and memory use.
+
+| Input | Limit per file | Citation location |
+|---|---|---|
+| Text PDF | 5 MiB, 80 pages | Page |
+| DOCX | 5 MiB | Body paragraph or table row |
+| UTF-8 TXT and Markdown | 64 KiB | Passage |
+
+Each workspace supports 32 files with up to 160 passages each. Scanned documents need OCR before upload. Complex layouts may lose reading order. [Detailed limits](docs/V2.md#file-handling)
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A["FastAPI"] --> B["Validate uploads and extract text"]
+  B --> C["PostgreSQL job queue"]
+  C --> D["Worker chunks and embeds text"]
+  D --> E["Owner-scoped passages and pgvector"]
+  A --> F["Split up to eight questions"]
+  F --> G["LangGraph planner and turn history"]
+  G --> H["List sources"]
+  G --> I["Search sources"]
+  E --> I
+  I --> J["BM25"]
+  I --> K["Cosine similarity"]
+  J --> L["Reciprocal rank fusion"]
+  K --> L
+  L --> M["Cross-encoder and evidence checks"]
+  M --> N["Extract, generate or decline"]
+  H --> O["Combine sections and persist one turn"]
+  N --> O
+  O --> P["Final JSON or SSE result"]
+```
+
+- **Ingestion.** A separate worker leases queued jobs using PostgreSQL row locks and SKIP LOCKED. It embeds passages into 384-dimensional vectors and publishes them atomically. Expired leases allow retries.
+- **Retrieval.** BM25 and cosine search each nominate up to 16 passages. Reciprocal rank fusion combines the lists. A MiniLM cross-encoder scores up to ten candidates. The evidence checks consider identifiers, requested facts and competing values.
+- **Conversation.** A rule-based English parser separates questions. Sequential execution lets a follow-up refer to an earlier section. SSE emits provisional sections while processing. The server checks source IDs before committing the turn and returning the final result.
+- **Isolation.** PostgreSQL row-level security scopes documents and history. Redis holds sessions and rate counters. Each subquestion consumes one unit of the query quota. The graph exposes only two read-only tools.
+
+## Evaluation
+
+Run the following against the default extractive stack. The first evaluator build can take several minutes.
+
+```sh
+docker compose --profile test run --rm --build tests
+docker compose --profile eval run --rm --build evaluate
+docker compose --profile eval run --rm --build evaluate python -m tools.challenge
+```
+
+| Evidence | Observation | Scope |
+|---|---|---|
+| [Retrieval comparison](docs/BENCHMARKS.md) | BM25 ranked the expected passage first for 9/10 questions. Dense, hybrid and reranked search each reached 10/10. | Original four-file corpus |
+| [Local Ollama benchmark](docs/benchmark-results.json) | 1.05 s median, 1.48 s p95 across 20 warmed HTTP requests | Original single-question benchmark |
+| [Mixed-format challenge](docs/challenge-development.json) | 24/24 expected passages and phrases, 6/6 unsupported questions declined, 3/3 batches passed | Extractive development replay with in-memory storage |
+| [Seven-question demo](docs/BENCHMARKS.md#seven-question-demo) | Six cited Ollama answers, one refusal and five distinct passages in 6.555 s | One local Docker run |
+
+The original comparison found **no additional top-1 gain from reranking** on this small corpus. Its median retrieval time increased from 11.79 ms for hybrid search to 51.99 ms with reranking. These are development measurements. The challenge cases informed the evidence rules and cannot establish accuracy on unseen documents.
+
+[Benchmark methodology](docs/BENCHMARKS.md) · [Verification record](docs/TESTING.md) · [Challenge questions](tools/challenge.json)
+
+## Optional generation and tracing
+
+On Windows, run the following to download Qwen2.5 1.5B and start Ollama inside Docker.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -WithLLM
 ```
 
-The switch applies to this launch. To return to extractive mode run the ordinary script again and optionally stop the model with `docker compose --profile llm stop ollama`. For a shell other than PowerShell, start the default app first, then run the following.
+On Linux or macOS, start the default services first.
 
-```bash
+```sh
 docker compose --profile llm up -d ollama
 docker compose exec ollama ollama pull qwen2.5:1.5b
 GENERATOR=ollama docker compose up -d --wait api
 docker compose exec -T api python -m tools.live
 ```
 
-## Architecture
+Invalid output or a timeout can trigger extractive fallback. Check each section's mode. To opt into Langfuse Cloud EU, set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY in your private .env and restart in the chosen mode. Look for quill.query observations. The application reports timing, mode, status and usage without including prompts or passages in its tracing fields. Extractive token counts are estimates.
 
-```mermaid
-flowchart TD
-  UI["Browser"] --> API["FastAPI"]
-  API --> R["Redis sessions and limits"]
-  API --> J["PostgreSQL document queue"]
-  J --> W["Ingestion worker"]
-  W --> P["Chunks and pgvector"]
-  API --> G["LangGraph planner"]
-  G --> C["List sources"]
-  G --> S["Search sources"]
-  P --> S
-  S --> B["BM25"]
-  S --> D["Cosine similarity"]
-  B --> F["Reciprocal rank fusion"]
-  D --> F
-  F --> X["Cross-encoder"]
-  X --> A["Answer or abstain"]
-  C --> T["Store turn and return JSON or SSE"]
-  A --> T
-```
+## Operating limits
 
-**Ingestion.** Uploads are validated, hashed and deduplicated per owner. A worker claims queued jobs with SKIP LOCKED. Paragraphs split into chunks of up to 650 characters with a 75-character overlap for long paragraphs. The worker embeds title and text with all-MiniLM-L6-v2, normalizes the mean-pooled vectors and atomically publishes 384-dimensional embeddings. Lease expiration and attempt checks protect against interrupted workers.
+Quill targets small local workspaces. It scores the visible corpus with exact vector search and computes BM25 in Python. Sequential questions add latency. A valid citation identifies a passage but cannot guarantee every generated claim. Review source text before acting on it.
 
-**Retrieval.** A scoped read-only transaction retrieves visible chunks in exact cosine order. Python computes BM25 over that same snapshot. Each method nominates up to 16 candidates. Reciprocal rank fusion uses a constant of 60. The cross-encoder ms-marco-MiniLM-L-6-v2 reranks up to ten candidates. The evidence gate uses a logit floor of −4 and requires keyword support or a cosine similarity of at least 0.23. Up to three close candidates are retained. These heuristics need calibration for a different corpus.
+Keep the loopback binding and private .env. Read the [security review](docs/SECURITY.md) before considering shared deployment. Stop the stack with `docker compose --profile llm down` to preserve database and model volumes.
 
-**Conversation.** The graph routes to one of two read-only tools. The planner uses a prior answered turn and its source title when it recognizes a follow-up. It includes a small English normalization for “rollback”. The graph cannot execute shell commands, call arbitrary URLs or generate SQL. A separate persistence step writes the validated response. SSE sends graph stages during processing, then short answer chunks and a final structured result. It does not forward raw model tokens during decoding.
-
-**Telemetry.** Every response includes workflow latency and input/output counts. Extractive counts are approximate MiniLM WordPiece counts for the query and answer, limited to the encoder window. Ollama reports its own generation counts. Latency excludes final persistence and transport. To opt into Langfuse Cloud EU, add LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY to the generated .env file and rerun the startup command. Check for quill.query observations. A dedicated OpenTelemetry provider exports model, usage, latency, mode and status without prompts or document text. The local tests use an in-memory exporter. Cloud delivery needs your own project keys.
-
-## Verify and evaluate
-
-Run these commands in **default mode** after startup. Each test service builds independently. The evaluation image has additional dependencies.
-
-```powershell
-docker compose ps -a
-docker compose exec -T api python -m tools.live
-docker compose --profile test run --rm --build tests
-docker compose --profile eval run --rm --build evaluate
-docker compose --profile eval run --rm --build evaluate python -m tools.challenge
-```
-
-The final command runs the [43-request mixed-format challenge](docs/V2.md#evaluation). The table below covers the original 10-question evaluator.
-
-The setup service should exit successfully with code 0. The API, cache, worker and database should be healthy. The RAGAS evaluator uses a disposable sample account. It measures ID-based context recall over **final cited passages** and ROUGE-L F1 against reference answers. It also checks three unsupported questions. There is no external judge or evaluation key. RAGAS 0.4.4 may print legacy metric import warnings. Its version is pinned.
-
-| Extractive regression set | Observed |
-|---|---:|
-| Expected cited passage present | 10/10 |
-| Mean ID-based context recall | 1.000 |
-| Mean ROUGE-L F1 | 0.832 |
-| Unsupported questions declined | 3/3 |
-
-See [per-question results](docs/evaluation.json) and [verification notes](docs/TESTING.md). This is a small, curated regression set with known answers. The results cannot establish general accuracy or performance at scale.
-
-## API guide
-
-All endpoints except registration, sign-in, the signed webhook, health, UI assets and the OpenAPI schema need the session cookie. For writes send the exact Origin and X-Quill header with value 1. Authenticated writes also carry X-CSRF from the current session. Use application/json unless uploading a file. See [the smoke test](tools/live.py) for a complete client.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /health | Check role, data store and cache availability |
-| POST | /api/register, /api/login, /api/logout | Manage a session |
-| GET | /api/me | Account information and CSRF token |
-| POST | /api/mfa/start, /api/mfa/confirm | Password-confirmed TOTP enrollment |
-| POST | /api/sample | Queue the sample handbook |
-| POST | /api/upload?name=Runbook.md | Send raw TXT, MD, PDF or DOCX bytes with matching content type |
-| GET, DELETE | /api/docs, /api/docs/{id} | List jobs or remove a source and turns citing it |
-| POST | /api/ask, /api/stream | Submit question and optional thread UUID, receive JSON or SSE |
-| GET, DELETE | /api/threads, /api/threads/{id} | List, open or remove conversations |
-| POST | /api/account/delete | Remove the caller's account and data after reauthentication |
-| POST | /hooks/ingest | Signed operator integration described in the security guide |
-
-## Troubleshooting
-
-- **Docker cannot connect**. Start Docker Desktop in Linux container mode. Confirm that docker version shows a server section.
-- **Port 8080 is occupied**. Add PORT=8081 and ORIGIN=http://localhost:8081 on separate lines in .env. Run the script again. Use that exact address.
-- **403 on writes**. Check the browser origin, including hostname and port. Refresh to renew the page's CSRF value after another tab signs in.
-- **429**. Wait one minute before rerunning tests or attempting another login.
-- **The worker is unhealthy**. Run `docker compose logs --tail 80 worker setup api`. Check CPU compatibility, memory and checksums. Never paste private credentials or the contents of .env into an issue.
-- **Existing database refuses a password**. Restore the matching .env from your private backup. Avoid deleting volumes to troubleshoot.
-- **Model unavailable**. Check `docker compose --profile llm exec ollama ollama list` and rerun the LLM startup command. Use default mode on low-memory machines.
-- **Stop** with `docker compose --profile llm down`. PostgreSQL documents and conversations remain in the named volume. Redis sessions expire on restart. Run the script again to resume.
-
-Read the [security review](docs/SECURITY.md), [interview guide](docs/INTERVIEW.md) and [model notices](models/NOTICE.md) before publishing. No real employer documents, private keys or sample credentials belong in this repository.
-
-## First publication from PowerShell
-
-If you already have a Git remote, use the [upgrade guide](docs/V2.md) and open a pull request on your existing repository.
-
-Create an empty GitHub repository named Quill-Hybrid-RAG. Leave GitHub's README, license and gitignore options unchecked. From the extracted project folder run the commands below. Replace YOUR_USERNAME with your own GitHub username.
-
-```powershell
-git init -b main
-git add .
-git check-ignore .env
-git diff --cached --name-only
-git commit -m "Build Quill hybrid retrieval, cited answers and evaluation"
-git remote add origin https://github.com/YOUR_USERNAME/Quill-Hybrid-RAG.git
-git push -u origin main
-```
-
-The ignore check should print .env and the staged file list should omit it. Verify the two model files and the CI workflow are staged. Open the Actions tab after pushing. The integration job builds the services, executes the smoke and regression tests and audits runtime Python dependencies.
+[Setup and troubleshooting](docs/OPERATIONS.md) · [API reference](docs/API.md) · [Model licenses and checksums](models/NOTICE.md)

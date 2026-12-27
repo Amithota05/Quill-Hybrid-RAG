@@ -34,16 +34,8 @@ The original failure mixed up backup frequency and retention. Both numbers were 
 
 **Why no vector index?** This version computes exact cosine distance for at most 32 files of up to 160 chunks each per workspace. It also recomputes BM25 in Python. For larger corpora, move lexical retrieval into an indexed BM25 engine, use pgvector HNSW with a tenant-aware candidate strategy, pool connections, and measure recall against exact search. The present implementation makes no high-throughput claim.
 
-**Where does streaming start?** SSE delivers graph stages during execution. Answer deltas come after the answer is constructed, citations are validated and the turn commits. This supports structured output and prevents a hallucinated reference from reaching the browser prematurely. It adds time to the first displayed word.
+**Where does streaming start?** SSE delivers workflow stages and provisional multi-question sections during execution. Answer deltas come after the answer is constructed, citations are validated and the turn commits. The final result confirms persistence. It adds time to the first displayed word.
 
-**What do the metrics say?** ID-based context recall checks whether the expected chunk appears among final citations. ROUGE-L measures word sequence overlap against reference answers. Neither proves semantic correctness or faithfulness. Ten questions and three abstention checks constitute a regression set. A production evaluation would need unseen documents, human relevance labels, adversarial cases, precision, latency distributions and a groundedness review.
+**What do the metrics say?** ID-based context recall checks whether the expected chunk appears among final citations. ROUGE-L measures word sequence overlap against reference answers. Neither proves semantic correctness or faithfulness. The original regression set has ten labeled questions and three abstention checks. The mixed-file challenge adds 43 requests. A production evaluation would need unseen documents, human relevance labels, adversarial cases, precision, latency distributions and a groundedness review.
 
 **Where can it fail?** Short ambiguous questions can select the wrong topic. A real passage may be irrelevant. A malicious file may influence a generated answer. A valid reference index proves the passage exists, without proving entailment. English MiniLM models can truncate very dense text. Use the displayed passages for verification.
-
-## Resume wording after you run it
-
-- Built a FastAPI knowledge assistant combining BM25, pgvector cosine search, reciprocal rank fusion and MiniLM cross-encoder reranking with passage-level citations.
-- Implemented a LangGraph workflow with two read-only tools, PostgreSQL conversation history, Redis-backed sessions and SSE responses. Added optional local Qwen generation and Langfuse telemetry.
-- Evaluated cited-passage recall and answer overlap with RAGAS on a reproducible 10-question synthetic set. Tested workspace isolation, MFA, upload validation and recovery from ingestion failures.
-
-Only quote figures you have reproduced. State the dataset size, answer mode and hardware for any performance claim. Do not describe ROUGE-L as accuracy.
