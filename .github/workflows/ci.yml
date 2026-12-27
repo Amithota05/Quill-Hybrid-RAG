@@ -19,6 +19,32 @@ jobs:
       - name: Audit locked runtime dependencies
         run: |
           pipx run pip-audit --no-deps --disable-pip -r requirements.txt
+      - name: Build the RAGAS evaluator and verify its dependencies
+        run: docker compose --profile eval build evaluate
+      - name: Check cited passages and unsupported questions
+        shell: bash
+        run: |
+          docker compose --profile eval run --rm -T --no-deps evaluate > "$RUNNER_TEMP/quill-eval.json"
+          python3 - "$RUNNER_TEMP/quill-eval.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text())
+          cases = json.loads(Path("tools/cases.json").read_text())
+          results = report["results"]
+          passed = report["unanswerable_passes"]
+          total = report["unanswerable_cases"]
+          print(f"Recall: {report['id_recall']:.3f}, ROUGE-L: {report['rouge_l']:.3f}, abstentions: {passed}/{total}")
+          if not cases or len(results) != len(cases):
+              sys.exit("Missing evaluation cases")
+          for case, result in zip(cases, results):
+              question, source, part, _ = case
+              if result["question"] != question or f"{source}#{part}" not in result["citations"]:
+                  sys.exit(f"Missing expected citation for {question}")
+          if total < 3 or passed != total:
+              sys.exit("Unsupported-question regression")
+          PY
       - name: Service status
         if: failure()
         run: docker compose ps -a
