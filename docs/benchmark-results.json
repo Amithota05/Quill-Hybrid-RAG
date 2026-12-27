@@ -1,0 +1,189 @@
+{
+  "configured": "ollama",
+  "dataset": "4 synthetic files, 10 labeled questions, 3 unsupported questions",
+  "retrieval": {
+    "bm25": {
+      "n": 30,
+      "median_ms": 8.88,
+      "p95_ms": 10.56,
+      "top1_of_10": 9,
+      "top3_of_10": 9,
+      "mrr": 0.9
+    },
+    "dense": {
+      "n": 30,
+      "median_ms": 11.51,
+      "p95_ms": 13.41,
+      "top1_of_10": 10,
+      "top3_of_10": 10,
+      "mrr": 1.0
+    },
+    "hybrid": {
+      "n": 30,
+      "median_ms": 11.79,
+      "p95_ms": 15.34,
+      "top1_of_10": 10,
+      "top3_of_10": 10,
+      "mrr": 1.0
+    },
+    "reranked": {
+      "n": 30,
+      "median_ms": 51.99,
+      "p95_ms": 60.06,
+      "top1_of_10": 10,
+      "top3_of_10": 10,
+      "mrr": 1.0
+    }
+  },
+  "http_by_mode": {
+    "ollama": {
+      "n": 20,
+      "median_ms": 1053.38,
+      "p95_ms": 1484.7
+    }
+  },
+  "expected_citations_of_20": 20,
+  "unsupported_declined_of_3": 3,
+  "requests": [
+    {
+      "question": "How long are backups retained?",
+      "mode": "ollama",
+      "http_ms": 722.86,
+      "workflow_ms": 667,
+      "expected_citation": true
+    },
+    {
+      "question": "When do contractor accounts expire?",
+      "mode": "ollama",
+      "http_ms": 1546.67,
+      "workflow_ms": 1479,
+      "expected_citation": true
+    },
+    {
+      "question": "How often must status updates be posted during an incident?",
+      "mode": "ollama",
+      "http_ms": 1409.15,
+      "workflow_ms": 1342,
+      "expected_citation": true
+    },
+    {
+      "question": "How frequently do we test restores?",
+      "mode": "ollama",
+      "http_ms": 1142.95,
+      "workflow_ms": 1103,
+      "expected_citation": true
+    },
+    {
+      "question": "How many reviewers are required for production changes?",
+      "mode": "ollama",
+      "http_ms": 1072.09,
+      "workflow_ms": 1045,
+      "expected_citation": true
+    },
+    {
+      "question": "How often do we rotate service account keys?",
+      "mode": "ollama",
+      "http_ms": 968.47,
+      "workflow_ms": 896,
+      "expected_citation": true
+    },
+    {
+      "question": "What is the rollback threshold?",
+      "mode": "ollama",
+      "http_ms": 1427.3,
+      "workflow_ms": 1355,
+      "expected_citation": true
+    },
+    {
+      "question": "How quickly must a SEV-1 page be acknowledged?",
+      "mode": "ollama",
+      "http_ms": 1034.68,
+      "workflow_ms": 962,
+      "expected_citation": true
+    },
+    {
+      "question": "How long after recovery is the postmortem due?",
+      "mode": "ollama",
+      "http_ms": 1010.35,
+      "workflow_ms": 940,
+      "expected_citation": true
+    },
+    {
+      "question": "What is the RTO?",
+      "mode": "ollama",
+      "http_ms": 1476.1,
+      "workflow_ms": 1429,
+      "expected_citation": true
+    },
+    {
+      "question": "When do contractor accounts expire?",
+      "mode": "ollama",
+      "http_ms": 1083.32,
+      "workflow_ms": 1000,
+      "expected_citation": true
+    },
+    {
+      "question": "How frequently do we test restores?",
+      "mode": "ollama",
+      "http_ms": 894.32,
+      "workflow_ms": 814,
+      "expected_citation": true
+    },
+    {
+      "question": "What is the RTO?",
+      "mode": "ollama",
+      "http_ms": 1484.7,
+      "workflow_ms": 1427,
+      "expected_citation": true
+    },
+    {
+      "question": "What is the rollback threshold?",
+      "mode": "ollama",
+      "http_ms": 1354.41,
+      "workflow_ms": 1289,
+      "expected_citation": true
+    },
+    {
+      "question": "How long after recovery is the postmortem due?",
+      "mode": "ollama",
+      "http_ms": 752.53,
+      "workflow_ms": 725,
+      "expected_citation": true
+    },
+    {
+      "question": "How many reviewers are required for production changes?",
+      "mode": "ollama",
+      "http_ms": 930.88,
+      "workflow_ms": 903,
+      "expected_citation": true
+    },
+    {
+      "question": "How long are backups retained?",
+      "mode": "ollama",
+      "http_ms": 941.92,
+      "workflow_ms": 867,
+      "expected_citation": true
+    },
+    {
+      "question": "How often do we rotate service account keys?",
+      "mode": "ollama",
+      "http_ms": 1005.71,
+      "workflow_ms": 966,
+      "expected_citation": true
+    },
+    {
+      "question": "How quickly must a SEV-1 page be acknowledged?",
+      "mode": "ollama",
+      "http_ms": 795.73,
+      "workflow_ms": 721,
+      "expected_citation": true
+    },
+    {
+      "question": "How often must status updates be posted during an incident?",
+      "mode": "ollama",
+      "http_ms": 1306.33,
+      "workflow_ms": 1203,
+      "expected_citation": true
+    }
+  ]
+}
