@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -35,6 +36,29 @@ def exercise(browser, width, height):
     page.wait_for_selector("#send:enabled")
     assert page.locator(".question").last.inner_text() == "<em>What about backups?</em>"
     assert not page.locator("#messages em").count()
+    data = Path(__file__).parent / "challenge_data"
+    page.set_input_files("#file", [data / "Continuity.pdf", data / "Access handbook.docx"])
+    page.wait_for_function(
+        "document.querySelectorAll('#docs .doc span').length === 6 && [...document.querySelectorAll('#docs .doc span')].every(el=>el.textContent.startsWith('Indexed'))"
+    )
+    page.fill(
+        "#question",
+        "How long are Atlas production snapshots retained?\nWho owns Northwind deployment keys?\nWhich team handles PAY-999 for Atlas?",
+    )
+    page.press("#question", "Enter")
+    page.wait_for_selector(".responsePart .muted")
+    page.wait_for_selector("#send:enabled")
+    assert page.locator(".responsePart").count() == 3
+    assert "35 days" in page.locator(".responsePart").first.inner_text()
+    assert "Page 1" in page.inner_text("#messages")
+    assert "Table 1, row 3" in page.inner_text("#messages")
+    assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+    page.reload()
+    if width < 740:
+        page.click("#menu")
+    page.click("#threads button:first-child")
+    page.wait_for_selector(".responsePart .muted")
+    assert page.locator(".responsePart").count() == 3
     if width < 740:
         page.click("#menu")
     page.click("#mfa")

@@ -1,0 +1,11 @@
+For an Orion checkout release, begin with 3 percent of traffic. Roll back the Orion checkout release if errors exceed 1 percent for 7 consecutive minutes.
+
+For an Orion search release, begin with 8 percent of traffic. Roll back the Orion search release if errors exceed 4 percent for 2 consecutive minutes.
+
+The Orion checkout deployment freeze starts at 18:30 UTC on Friday.
+
+The Orion search deployment freeze starts at 21:00 UTC on Thursday.
+
+Orion incident severity P1 requires an acknowledgement within 3 minutes and updates every 10 minutes.
+
+Orion incident severity P2 requires an acknowledgement within 20 minutes and updates every 45 minutes.

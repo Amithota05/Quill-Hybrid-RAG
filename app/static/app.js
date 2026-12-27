@@ -25,7 +25,7 @@ async function api(url, method = "GET", body, raw = false) {
   const headers = { "X-Quill": "1" };
   if (profile) headers["X-CSRF"] = profile.csrf;
   if (method !== "GET")
-    headers["Content-Type"] = raw ? "text/plain" : "application/json";
+    headers["Content-Type"] = raw ? raw : "application/json";
   const res = await fetch(url, {
     method,
     headers,
@@ -126,18 +126,44 @@ $("demo").onclick = $("addDemo").onclick = async () => {
 };
 $("add").onclick = () => $("file").click();
 $("file").onchange = async () => {
-  const file = $("file").files[0];
+  const files = Array.from($("file").files);
   $("file").value = "";
-  if (!file) return;
-  if (file.size > 65536) return show("Maximum file size is 64 KiB");
-  const data = await api(
-    "/api/upload?name=" + encodeURIComponent(file.name),
-    "POST",
-    file,
-    true,
-  );
-  if (data.duplicate) show("That content already exists.");
-  await library();
+  if (!files.length) return;
+  const types = {
+    pdf: "application/pdf",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    md: "text/markdown",
+    txt: "text/plain",
+  };
+  const status = $("importStatus");
+  status.replaceChildren();
+  $("add").disabled = true;
+  try {
+    for (const [i, file] of files.entries()) {
+      $("add").textContent = "Reading " + (i + 1) + " of " + files.length + "…";
+      const ext = file.name.split(".").pop().toLowerCase();
+      const binary = ext === "pdf" || ext === "docx";
+      try {
+        if (!Object.hasOwn(types, ext)) throw Error("Unsupported format");
+        if (file.size > (binary ? 5242880 : 65536))
+          throw Error("File too large");
+        const data = await api(
+          "/api/upload?name=" + encodeURIComponent(file.name),
+          "POST",
+          file,
+          types[ext],
+        );
+        if (data.duplicate)
+          status.append(node("p", file.name + " is already in this library."));
+      } catch (err) {
+        status.append(node("p", file.name + " · " + err.message));
+      }
+    }
+  } finally {
+    $("add").disabled = false;
+    $("add").textContent = "＋　Add files";
+    await library();
+  }
 };
 async function library() {
   clearTimeout(timer);
@@ -154,6 +180,18 @@ async function library() {
       ? "Check the library for indexing status."
       : "Add your first source or explore the sample handbook.";
   $("ideas").hidden = !ready;
+  const sampleNames = [
+    "Backup policy.md",
+    "Release checklist.md",
+    "Incident handbook.md",
+    null,
+    "Backup policy.md",
+  ];
+  Array.from($("ideas").children).forEach((button, i) => {
+    button.hidden =
+      !!sampleNames[i] &&
+      !docs.some((d) => d.status === "ready" && d.name === sampleNames[i]);
+  });
   $("samples").hidden = !!docs.length;
   $("addDemo").hidden =
     !docs.length || docs.some((d) => d.name === "Incident handbook.md");
@@ -239,15 +277,43 @@ function begin(q) {
   bottom();
   return a;
 }
+function appendSection(el, part, index) {
+  const card = node("section", undefined, "responsePart");
+  const missing = part.status === "insufficient_evidence";
+  card.append(
+    node(
+      "div",
+      "QUESTION " +
+        index +
+        "  /  " +
+        (missing ? "NO EVIDENCE" : part.mode.toUpperCase()),
+      missing ? "partLabel muted" : "partLabel",
+    ),
+    node("strong", part.question),
+    node("div", part.answer),
+  );
+  el.append(card);
+}
 function finish(el, data) {
-  el.textContent = data.answer;
+  if (data.sections?.length) {
+    el.replaceChildren();
+    data.sections.forEach((s, i) => appendSection(el, s, i + 1));
+  } else el.textContent = data.answer;
   thread = data.thread;
   $("clear").hidden = false;
   const parent = $("messages");
   for (const [i, h] of data.citations.entries()) {
     const d = node("details");
     d.append(
-      node("summary", "[" + (i + 1) + "]  " + h.file + " · Passage " + h.part),
+      node(
+        "summary",
+        "[" +
+          (i + 1) +
+          "]  " +
+          h.file +
+          " · " +
+          (h.location || "Passage " + h.part),
+      ),
       node("blockquote", h.quote),
       node(
         "div",
@@ -288,7 +354,7 @@ function finish(el, data) {
 }
 for (const btn of $("ideas").children)
   btn.onclick = () => {
-    $("question").value = btn.textContent;
+    $("question").value = btn.textContent.trim().replace(/\s+/g, " ");
     $("chat").requestSubmit();
   };
 $("question").onkeydown = (e) => {
@@ -313,6 +379,7 @@ $("chat").onsubmit = async (e) => {
     let pending = "",
       text = "",
       result;
+    let received = 0;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -323,7 +390,19 @@ $("chat").onsubmit = async (e) => {
         const [event, line] = frame.split("\n");
         const data = JSON.parse(line.slice(6));
         if (event === "event: error") throw Error(data.detail);
-        if (event === "event: delta") {
+        if (event === "event: stage" && data.step === "question") {
+          if (!received)
+            el.textContent =
+              "Checking question " + data.index + " of " + data.total + "…";
+          $("send").textContent = data.index + "/" + data.total;
+          $("send").classList.add("progress");
+        }
+        if (event === "event: section") {
+          if (!received) el.replaceChildren();
+          appendSection(el, data, ++received);
+          bottom();
+        }
+        if (event === "event: delta" && !received) {
           text += data.text;
           el.textContent = text;
           bottom();
@@ -339,6 +418,8 @@ $("chat").onsubmit = async (e) => {
     $("question").value = q;
   } finally {
     busy = false;
+    $("send").textContent = "↑";
+    $("send").classList.remove("progress");
     $("send").disabled = false;
     $("question").focus();
   }

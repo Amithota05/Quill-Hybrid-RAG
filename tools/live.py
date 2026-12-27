@@ -10,7 +10,7 @@ import httpx
 
 
 @contextmanager
-def demo():
+def demo(*, sample=True):
     origin = os.environ.get("ORIGIN", "http://localhost:8080")
     with httpx.Client(
         base_url=os.getenv("QUILL_URL", "http://127.0.0.1:8080"),
@@ -30,6 +30,9 @@ def demo():
         )
         c.headers["X-CSRF"] = profile["csrf"]
         try:
+            if not sample:
+                yield c
+                return
             c.post("/api/sample", json={}).raise_for_status()
             for _ in range(120):
                 docs = c.get("/api/docs").raise_for_status().json()

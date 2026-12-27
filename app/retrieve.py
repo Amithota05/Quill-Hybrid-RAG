@@ -57,7 +57,7 @@ def search(owner, query):
     with db(owner, True) as c:
         # One consistent snapshot. RLS scopes the entire corpus before computing IDF.
         rows = c.execute(
-            """SELECT doc::text,part,name,passage,1-(embedding <=> %s::vector) AS similarity
+            """SELECT doc::text,part,name,passage,location,1-(embedding <=> %s::vector) AS similarity
         FROM chunks JOIN documents ON doc=id AND chunks.owner_id=documents.owner_id
         WHERE status='ready' ORDER BY similarity DESC,name,part,doc""",
             (vector,),
@@ -78,6 +78,7 @@ def search(owner, query):
                 file=r["name"],
                 part=r["part"],
                 quote=r["passage"],
+                location=r["location"],
                 cosine=round(r["similarity"], 4),
                 bm25=round(scores[i], 4),
                 rerank=round(logit, 4),

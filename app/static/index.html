@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Quill · Knowledge workspace</title>
+    <title>Quill v2 · Knowledge workspace</title>
     <link rel="stylesheet" href="/static/style.css" />
     <script src="/static/app.js" defer></script>
   </head>
@@ -108,7 +108,11 @@
               <button>How long are backups retained?</button>
               <button>What is the rollback threshold?</button>
               <button>How quickly must a SEV-1 page be acknowledged?</button>
-              <button>List my sources</button>
+              <button>List my sources</button
+              ><button class="bundle">
+                How long are backups retained? How often are they taken? Who
+                posts incident updates?
+              </button>
             </div>
           </div>
           <div id="messages" aria-live="polite"></div>
@@ -120,13 +124,13 @@
               id="question"
               required
               rows="2"
-              maxlength="480"
-              placeholder="Ask a question about your sources…"
+              maxlength="3840"
+              placeholder="Ask up to 8 questions, one per line…"
             ></textarea
             ><button id="send" class="primary" aria-label="Send">↑</button>
           </form>
           <div class="note">
-            Check the cited passages before relying on an answer.
+            Shift + Enter for a new line · Check the cited passages.
           </div>
         </footer>
       </main>
@@ -135,9 +139,18 @@
           <strong>Source library</strong><span id="total">0</span
           ><button id="closeLib">×</button>
         </div>
-        <button id="add">＋　Add a file</button
-        ><input id="file" type="file" accept=".txt,.md" hidden />
-        <div class="note">UTF-8 TXT or MD · Up to 64 KiB</div>
+        <button id="add">＋　Add files</button
+        ><input
+          id="file"
+          type="file"
+          accept=".txt,.md,.pdf,.docx"
+          multiple
+          hidden
+        />
+        <div class="note">
+          PDF &amp; DOCX · 5 MiB each<br />TXT &amp; MD · 64 KiB each
+        </div>
+        <div id="importStatus" role="status"></div>
         <div id="docs"></div>
         <button id="addDemo">Load sample handbook</button>
         <div class="info">

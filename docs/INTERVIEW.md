@@ -4,6 +4,12 @@
 
 I built Quill for asking questions across a small private document collection. Imagine you are on call and need to know exactly when to roll back a release. A background worker splits runbooks, creates normalized 384-dimensional vectors and writes them to PostgreSQL. BM25 handles literal terms like SEV-1, and pgvector cosine search finds semantically related passages. Reciprocal rank fusion combines the lists. A cross-encoder then sees the question and each candidate together. The workflow can decline, extract a sentence or use a local Qwen model. Every answer exposes its source passage. I can show which document was used and reproduce my evaluation.
 
+## Demonstrate the v2 changes
+
+Use the [three-question demo](V2.md#three-minute-demo). Explain why the API charges for each subquestion, why the graph runs sequentially, and how two sections can share a citation. Show the distinction between the location of a PDF passage and a table row in a Word document.
+
+The original failure mixed up backup frequency and retention. Both numbers were in the right passage, which meant perfect citation recall could still hide a wrong answer. Show how the harder probes check both the expected phrase and competing values. Explain that these examples were used to improve the system and describe how you would collect an unseen evaluation set.
+
 ## Demo in four minutes
 
 1. Create a private account. Load the four synthetic runbooks. Show the queued to indexed transition.

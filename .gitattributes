@@ -2,3 +2,5 @@
 *.onnx binary
 models/*/tokenizer.json -text
 *.png binary
+*.pdf binary
+*.docx binary

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS chunks (
  owner_id uuid NOT NULL, doc uuid NOT NULL, part integer NOT NULL, passage text NOT NULL, embedding vector(384) NOT NULL,
  PRIMARY KEY(owner_id, doc, part), FOREIGN KEY(owner_id,doc) REFERENCES documents(owner_id,id) ON DELETE CASCADE
 );
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS location text;
 CREATE TABLE IF NOT EXISTS turns (
  owner_id uuid REFERENCES accounts ON DELETE CASCADE, thread uuid NOT NULL,
  seq bigint GENERATED ALWAYS AS IDENTITY, question text NOT NULL, result jsonb NOT NULL,
